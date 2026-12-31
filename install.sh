@@ -184,7 +184,8 @@ section "4/5 — Script de lancement"
 cat > "$INSTALL_DIR/lancer.sh" << 'LAUNCHER_EOF'
 #!/bin/bash
 # Script de lancement YTGrab
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# readlink -f : suit le lien symbolique ~/.local/bin/ytgrab jusqu'au vrai dossier
+SCRIPT_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 cd "$SCRIPT_DIR"
 exec ./venv/bin/python ytgrab.py "$@"
 LAUNCHER_EOF
