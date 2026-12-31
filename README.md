@@ -77,13 +77,13 @@ Testé sur **Zorin OS 18.1**. Devrait fonctionner sur toute distribution Linux f
 ## Mise à jour
 
 ```bash
-cd ~/.local/share/YTGrab && git pull && ./install.sh
+cd ~/.local/share/ytgrab && git pull && ./install.sh
 ```
 
 Pour mettre à jour uniquement `yt-dlp` (utile car YouTube change souvent son API) :
 
 ```bash
-~/.local/share/YTGrab/venv/bin/pip install --upgrade yt-dlp
+~/.local/share/ytgrab/venv/bin/pip install --upgrade "yt-dlp[default]"
 ```
 
 ---
@@ -91,7 +91,7 @@ Pour mettre à jour uniquement `yt-dlp` (utile car YouTube change souvent son AP
 ## Désinstallation
 
 ```bash
-~/.local/share/YTGrab/uninstall.sh
+~/.local/share/ytgrab/uninstall.sh
 ```
 
 Le script propose en option de supprimer la configuration et l'historique.
@@ -102,7 +102,7 @@ Le script propose en option de supprimer la configuration et l'historique.
 
 | Fichier | Emplacement |
 |---|---|
-| Application | `~/.local/share/YTGrab/` |
+| Application | `~/.local/share/ytgrab/` |
 | Configuration | `~/.config/ytgrab/config.json` |
 | Historique | `~/.config/ytgrab/history.json` |
 | Icône | `~/.local/share/icons/ytgrab.svg` |
@@ -130,7 +130,7 @@ export PATH="$HOME/.local/bin:$PATH"
 **Téléchargement échoue avec une erreur d'extraction**
 YouTube a probablement changé son API. Mets à jour yt-dlp :
 ```bash
-~/.local/share/YTGrab/venv/bin/pip install --upgrade yt-dlp
+~/.local/share/ytgrab/venv/bin/pip install --upgrade "yt-dlp[default]"
 ```
 
 **Le MP4 1080p+ ne contient pas de son**

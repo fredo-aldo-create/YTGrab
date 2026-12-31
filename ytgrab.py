@@ -52,6 +52,10 @@ CONFIG_FILE = CONFIG_DIR / "config.json"
 HISTORY_FILE = CONFIG_DIR / "history.json"
 DEFAULT_DOWNLOAD_DIR = str(Path.home() / "Téléchargements" / "YTGrab")
 
+# Moteurs JavaScript autorisés : YouTube en exige un pour donner accès à tous les
+# formats, et yt-dlp n'active que deno par défaut. Ceux qui sont absents sont ignorés.
+JS_RUNTIMES = {'deno': {}, 'node': {}}
+
 RESOLUTIONS = ["Meilleure qualité", "2160p (4K)", "1440p (2K)", "1080p", "720p", "480p", "360p"]
 FORMATS = ["MP4 (vidéo)", "MP3 (audio)", "M4A (audio)", "WEBM (vidéo)"]
 
@@ -143,6 +147,7 @@ class InfoFetchWorker(QThread):
                 # ce qui accélère ÉNORMÉMENT (de plusieurs minutes à quelques secondes)
                 'extract_flat': 'in_playlist' if is_playlist_url else False,
                 'socket_timeout': 15,
+                'js_runtimes': JS_RUNTIMES,
                 # Limite le nombre d'entrées remontées pour l'aperçu (sécurité)
                 'playlistend': 500,
             }
@@ -251,6 +256,7 @@ class DownloadWorker(QThread):
             'quiet': True,
             'no_warnings': True,
             'restrictfilenames': False,
+            'js_runtimes': JS_RUNTIMES,
         }
 
         # Format vidéo
@@ -297,11 +303,11 @@ class DownloadWorker(QThread):
                 title = info.get('title', 'Sans titre') if not self.is_playlist else info.get('title', 'Playlist')
                 self.current_title = title
 
-            # Chemin final (yt-dlp renomme après conversion)
-            final_path = self.current_file
-            if self.fmt in ["MP3 (audio)", "M4A (audio)"]:
-                ext = '.mp3' if self.fmt == "MP3 (audio)" else '.m4a'
-                final_path = os.path.splitext(self.current_file)[0] + ext
+            # Chemin final donné par yt-dlp, après fusion ou conversion. Le hook de
+            # progression ne connaît que les fichiers temporaires (ex : .f140.m4a).
+            entries = [e for e in info.get('entries') or [] if e] or [info]
+            downloads = entries[-1].get('requested_downloads') or [{}]
+            final_path = downloads[-1].get('filepath') or self.current_file
 
             self.finished_ok.emit(self.current_title, final_path or self.output_dir)
         except Exception as e:

@@ -131,8 +131,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)" || SC
 if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/ytgrab.py" ]; then
     log "Mode local détecté — copie depuis $SCRIPT_DIR"
     mkdir -p "$INSTALL_DIR"
-    cp "$SCRIPT_DIR/ytgrab.py" "$INSTALL_DIR/"
-    cp "$SCRIPT_DIR/ytgrab-icon.svg" "$INSTALL_DIR/" 2>/dev/null || true
+    # Rien à copier si le script est lancé depuis le dossier d'installation (mise à jour)
+    if [ ! "$SCRIPT_DIR" -ef "$INSTALL_DIR" ]; then
+        cp "$SCRIPT_DIR/ytgrab.py" "$INSTALL_DIR/"
+        cp "$SCRIPT_DIR/ytgrab-icon.svg" "$INSTALL_DIR/" 2>/dev/null || true
+    fi
 else
     log "Mode distant — clonage depuis GitHub"
     REPO_URL="https://github.com/$GITHUB_USER/$REPO_NAME.git"
@@ -170,7 +173,7 @@ fi
 
 log "Installation/mise à jour des dépendances Python (yt-dlp, PyQt6, requests)"
 "$INSTALL_DIR/venv/bin/pip" install --upgrade --quiet pip
-"$INSTALL_DIR/venv/bin/pip" install --upgrade --quiet yt-dlp PyQt6 requests
+"$INSTALL_DIR/venv/bin/pip" install --upgrade --quiet "yt-dlp[default]" PyQt6 requests
 ok "Dépendances Python installées"
 
 # ============================================================
